@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 
 class CreateUserRequest(BaseModel):
@@ -59,14 +60,39 @@ class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=150)
     description: str | None = Field(default=None, max_length=2000)
     category_id: int | None = None
+
     purchase_price: Decimal | None = Field(
         default=None, ge=0, max_digits=10, decimal_places=2
     )
     selling_price: Decimal | None = Field(
         default=None, ge=0, max_digits=10, decimal_places=2
     )
-    stock_quantity: int | None = Field(default=None, ge=0, le=1_000_000)
-    low_stock_threshold: int | None = Field(default=None, ge=0, le=1_000_000)
+    stock_quantity: int | None = Field(
+        default=None, ge=0, le=1_000_000
+    )
+    low_stock_threshold: int | None = Field(
+        default=None, ge=0, le=1_000_000
+    )
+
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided")
+
+        for field in (
+            "name",
+            "purchase_price",
+            "selling_price",
+            "stock_quantity",
+            "low_stock_threshold",
+            "is_active",
+        ):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+
+        return self
 
 
 class ProductOut(BaseModel):

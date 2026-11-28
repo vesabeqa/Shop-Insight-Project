@@ -13,16 +13,19 @@ from backend.schemas import ProductCreate, ProductUpdate, ProductOut
 router = APIRouter(prefix="/products", tags=["products"])
 
 
-def get_product_or_404(db: Session, business_id: int, product_id: int):
+def get_product_or_404(
+    db: Session, user: User, product_id: int
+) -> Product:
     product = db.scalar(
         select(Product).where(
             Product.id == product_id,
-            Product.business_id == business_id,
-            Product.is_active.is_(True),
+            Product.business_id == user.business_id,
         )
     )
 
-    if product is None:
+    if product is None or (
+        not product.is_active and user.role != "owner"
+    ):
         raise HTTPException(
             status_code=404,
             detail="Product not found",
@@ -36,7 +39,7 @@ def check_category(db: Session, business_id: int, category_id: int | None):
         return
 
     category = db.scalar(
-        select(Category).where(
+        select(Category.id).where(
             Category.id == category_id,
             Category.business_id == business_id,
         )
@@ -44,8 +47,8 @@ def check_category(db: Session, business_id: int, category_id: int | None):
 
     if category is None:
         raise HTTPException(
-            status_code=400,
-            detail="Category not found in your business",
+           status_code=422,
+           detail="Category does not exist in your business",
         )
 
 
@@ -85,24 +88,54 @@ def create_product(
 def list_products(
     search: str | None = Query(default=None, max_length=100),
     category_id: int | None = None,
+    include_inactive: bool = False,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if include_inactive and current_user.role != "owner":
+        raise HTTPException(
+            status_code=403,
+            detail="Only the owner can see deactivated products",
+        )
+
     query = select(Product).where(
-        Product.business_id == current_user.business_id,
-        Product.is_active.is_(True),
+        Product.business_id == current_user.business_id
     )
+
+    if not include_inactive:
+        query = query.where(Product.is_active.is_(True))
+
     if search:
-        query = query.where(Product.name.contains(search, autoescape=True))
+        query = query.where(
+            Product.name.contains(search, autoescape=True)
+        )
+
     if category_id is not None:
         query = query.where(Product.category_id == category_id)
 
     query = query.order_by(Product.name, Product.id).limit(limit).offset(offset)
     return db.scalars(query).all()
 
-    return products
+
+@router.get("/low-stock", response_model=list[ProductOut])
+def low_stock_products(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    query = (
+        select(Product)
+        .where(
+            Product.business_id == current_user.business_id,
+            Product.is_active.is_(True),
+            Product.stock_quantity <= Product.low_stock_threshold,
+        )
+        .order_by(Product.stock_quantity, Product.name)
+    )
+
+    return db.scalars(query).all()
+
 
 
 @router.get("/{product_id}", response_model=ProductOut)
@@ -112,11 +145,11 @@ def get_product(
     db: Session = Depends(get_db),
 ):
     return get_product_or_404(
-        db, current_user.business_id, product_id
+        db, current_user, product_id
     )
 
 
-@router.put("/{product_id}", response_model=ProductOut)
+@router.patch("/{product_id}", response_model=ProductOut)
 def update_product(
     product_id: int,
     data: ProductUpdate,
@@ -124,25 +157,10 @@ def update_product(
     db: Session = Depends(get_db),
 ):
     product = get_product_or_404(
-        db, owner.business_id, product_id
+        db, owner, product_id
     )
 
     updates = data.model_dump(exclude_unset=True)
-
-    required_fields = {
-        "name",
-        "purchase_price",
-        "selling_price",
-        "stock_quantity",
-        "low_stock_threshold",
-    }
-
-    for field in required_fields:
-        if field in updates and updates[field] is None:
-            raise HTTPException(
-                status_code=422,
-                detail=f"{field} cannot be null",
-            )
 
     if "category_id" in updates:
         check_category(
@@ -172,7 +190,7 @@ def delete_product(
     db: Session = Depends(get_db),
 ):
     product = get_product_or_404(
-        db, owner.business_id, product_id
+        db, owner, product_id
     )
 
     product.is_active = False
