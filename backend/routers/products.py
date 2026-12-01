@@ -8,6 +8,7 @@ from backend.database import get_db
 from backend.dependencies import get_current_user, require_owner
 from backend.models import Category, Product, User
 from backend.schemas import ProductCreate, ProductUpdate, ProductOut
+from backend.services.stock import sync_stock_alert
 
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -72,6 +73,8 @@ def create_product(
     db.add(product)
 
     try:
+        db.flush()
+        sync_stock_alert(db, product)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -169,6 +172,7 @@ def update_product(
 
     for field, value in updates.items():
         setattr(product, field, value)
+        sync_stock_alert(db, product)
 
     try:
         db.commit()

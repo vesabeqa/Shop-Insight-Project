@@ -134,3 +134,49 @@ class CategoryOut(BaseModel):
     id: int
     business_id: int
     name: str
+
+class SaleItemCreate(BaseModel):
+    product_id: int = Field(gt=0)
+    quantity: int = Field(gt=0, le=10_000)
+
+
+class SaleCreate(BaseModel):
+    items: list[SaleItemCreate] = Field(min_length=1, max_length=100)
+
+
+class SaleItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    product_id: int
+    quantity: int
+    unit_price: Decimal
+    unit_cost: Decimal
+
+
+class SaleSummaryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    total_amount: Decimal
+    sale_date: datetime
+
+
+class SaleOut(BaseModel):
+    id: int
+    business_id: int
+    user_id: int
+    total_amount: Decimal
+    sale_date: datetime
+    items: list[SaleItemOut]
+
+
+class StockAlertOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    business_id: int
+    product_id: int
+    message: str
+    is_resolved: bool
+    created_at: datetime | None = None

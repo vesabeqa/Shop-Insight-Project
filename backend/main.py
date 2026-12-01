@@ -3,13 +3,15 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
-from backend.routers import auth, products, categories
+from backend.routers import alerts, auth, categories, products, sales
 
 app = FastAPI(title="Shop Insight API")
 
 app.include_router(auth.router)
-app.include_router(products.router)
 app.include_router(categories.router)
+app.include_router(products.router)
+app.include_router(sales.router)
+app.include_router(alerts.router)
 
 
 @app.get("/")
