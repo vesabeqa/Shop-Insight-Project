@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
@@ -180,3 +180,38 @@ class StockAlertOut(BaseModel):
     message: str
     is_resolved: bool
     created_at: datetime | None = None
+
+
+class AnalyticsSummary(BaseModel):
+    date_from: date | None = None
+    date_to: date | None = None
+    sales_count: int
+    items_sold: int
+    revenue: Decimal
+    cost: Decimal
+    profit: Decimal
+    average_sale_value: Decimal
+
+
+class RevenuePoint(BaseModel):
+    period: str
+    revenue: Decimal
+    cost: Decimal
+    profit: Decimal
+    sales_count: int
+
+
+class TopProduct(BaseModel):
+    product_id: int
+    name: str
+    quantity_sold: int
+    revenue: Decimal
+    profit: Decimal
+
+
+class CategoryRevenue(BaseModel):
+    category_id: int | None
+    category_name: str
+    revenue: Decimal
+    profit: Decimal
+    quantity_sold: int
