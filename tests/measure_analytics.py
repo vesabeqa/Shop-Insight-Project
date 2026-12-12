@@ -1,0 +1,49 @@
+import statistics
+import time
+import requests
+
+BASE = "http://localhost:8000"
+EMAIL = "demo.owner@shopinsight.com"  # demo data from seed.py
+PASSWORD = "Password123"
+RUNS = 20
+ENDPOINTS = [
+    ("analytics summary", "/analytics/summary"),
+    ("revenue per day", "/analytics/revenue?period=day"),
+    ("revenue per month", "/analytics/revenue?period=month"),
+    ("top products", "/analytics/top-products"),
+    ("by category", "/analytics/by-category"),
+    ("products list", "/products"),
+    ("sales list", "/sales"),
+]
+
+login = requests.post(
+    f"{BASE}/auth/login",
+    data={"username": EMAIL, "password": PASSWORD},
+    timeout=10,
+)
+login.raise_for_status()
+headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+summary = requests.get(
+    f"{BASE}/analytics/summary", headers=headers, timeout=60
+)
+summary.raise_for_status()
+print(
+    f"Sales in the database for this business: {summary.json()['sales_count']}"
+)
+print(f"Each endpoint is called {RUNS} times. Target: p95 < 500 ms\n")
+
+for name, path in ENDPOINTS:
+    times = []
+    for _ in range(RUNS):
+        start = time.perf_counter()
+        response = requests.get(BASE + path, headers=headers, timeout=60)
+        times.append((time.perf_counter() - start) * 1000)
+        response.raise_for_status()
+    times.sort()
+    p95 = times[max(0, int(len(times) * 0.95) - 1)]
+    verdict = "OK" if p95 < 500 else "SLOW"
+    print(
+        f"{name:20} avg {statistics.mean(times):7.1f} ms | "
+        f"p95 {p95:7.1f} ms | max {times[-1]:7.1f} ms | {verdict}"
+    )

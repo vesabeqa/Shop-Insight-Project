@@ -1,10 +1,3 @@
-"""Sends parallel sales for ONE product to prove stock never goes negative.
-
-Run (PowerShell):
-  Get-Content tests/concurrency_demo.py | docker compose exec -T backend python -
-  
-Best used on a product with low stock (e.g. White Bread, stock 3).
-"""
 import threading
 
 import requests
