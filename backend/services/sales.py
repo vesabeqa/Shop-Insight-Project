@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from backend.models import Product, Sale, SaleItem, User
 from backend.schemas import SaleCreate
 from backend.services.stock import sync_stock_alert
+from backend.services.aggregates import add_sale_to_aggregates
 
 
 class SaleError(Exception):
@@ -67,6 +68,7 @@ def create_sale(db: Session, user: User, data: SaleCreate) -> Sale:
         db.flush()  
 
         total = Decimal("0")
+        lines = []
         for product in products:
             qty = quantities[product.id]
             db.add(
@@ -80,10 +82,14 @@ def create_sale(db: Session, user: User, data: SaleCreate) -> Sale:
                 )
             )
             total += product.selling_price * qty
+            lines.append(
+                (product.id, qty, product.selling_price, product.purchase_price)
+            )
             product.stock_quantity -= qty
             sync_stock_alert(db, product)
 
         sale.total_amount = total
+        add_sale_to_aggregates(db, sale, lines)
         db.commit()  
 
     except SaleError:

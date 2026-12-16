@@ -1,0 +1,562 @@
+﻿{
+ "/analytics/by-category": {
+  "body": [
+   {
+    "category_id": 5,
+    "category_name": "Household",
+    "profit": "121627.80",
+    "quantity_sold": 77463,
+    "revenue": "262202.10"
+   },
+   {
+    "category_id": 3,
+    "category_name": "Dairy",
+    "profit": "58720.70",
+    "quantity_sold": 80837,
+    "revenue": "132963.20"
+   },
+   {
+    "category_id": 2,
+    "category_name": "Snacks",
+    "profit": "70856.00",
+    "quantity_sold": 91607,
+    "revenue": "129629.00"
+   },
+   {
+    "category_id": 1,
+    "category_name": "Drinks",
+    "profit": "50638.50",
+    "quantity_sold": 66444,
+    "revenue": "95859.30"
+   },
+   {
+    "category_id": 4,
+    "category_name": "Bakery",
+    "profit": "23481.15",
+    "quantity_sold": 57951,
+    "revenue": "42336.30"
+   },
+   {
+    "category_id": 6,
+    "category_name": "Frozen",
+    "profit": "15024.00",
+    "quantity_sold": 15024,
+    "revenue": "30048.00"
+   }
+  ],
+  "status": 200
+ },
+ "/analytics/revenue?period=day&date_from=2026-06-01&date_to=2026-06-30": {
+  "body": [
+   {
+    "cost": "875.65",
+    "period": "2026-06-01",
+    "profit": "861.65",
+    "revenue": "1737.30",
+    "sales_count": 243
+   },
+   {
+    "cost": "976.95",
+    "period": "2026-06-02",
+    "profit": "946.85",
+    "revenue": "1923.80",
+    "sales_count": 267
+   },
+   {
+    "cost": "794.55",
+    "period": "2026-06-03",
+    "profit": "766.45",
+    "revenue": "1561.00",
+    "sales_count": 233
+   },
+   {
+    "cost": "928.80",
+    "period": "2026-06-04",
+    "profit": "893.80",
+    "revenue": "1822.60",
+    "sales_count": 251
+   },
+   {
+    "cost": "953.80",
+    "period": "2026-06-05",
+    "profit": "915.20",
+    "revenue": "1869.00",
+    "sales_count": 279
+   },
+   {
+    "cost": "1038.60",
+    "period": "2026-06-06",
+    "profit": "1003.60",
+    "revenue": "2042.20",
+    "sales_count": 293
+   },
+   {
+    "cost": "1038.45",
+    "period": "2026-06-07",
+    "profit": "991.65",
+    "revenue": "2030.10",
+    "sales_count": 286
+   },
+   {
+    "cost": "810.75",
+    "period": "2026-06-08",
+    "profit": "793.85",
+    "revenue": "1604.60",
+    "sales_count": 253
+   },
+   {
+    "cost": "791.05",
+    "period": "2026-06-09",
+    "profit": "766.85",
+    "revenue": "1557.90",
+    "sales_count": 227
+   },
+   {
+    "cost": "788.80",
+    "period": "2026-06-10",
+    "profit": "748.10",
+    "revenue": "1536.90",
+    "sales_count": 222
+   },
+   {
+    "cost": "747.60",
+    "period": "2026-06-11",
+    "profit": "730.30",
+    "revenue": "1477.90",
+    "sales_count": 224
+   },
+   {
+    "cost": "705.80",
+    "period": "2026-06-12",
+    "profit": "679.40",
+    "revenue": "1385.20",
+    "sales_count": 218
+   },
+   {
+    "cost": "1395.80",
+    "period": "2026-06-13",
+    "profit": "1354.10",
+    "revenue": "2749.90",
+    "sales_count": 406
+   },
+   {
+    "cost": "947.85",
+    "period": "2026-06-14",
+    "profit": "928.85",
+    "revenue": "1876.70",
+    "sales_count": 288
+   },
+   {
+    "cost": "709.05",
+    "period": "2026-06-15",
+    "profit": "697.25",
+    "revenue": "1406.30",
+    "sales_count": 224
+   },
+   {
+    "cost": "752.15",
+    "period": "2026-06-16",
+    "profit": "733.75",
+    "revenue": "1485.90",
+    "sales_count": 232
+   },
+   {
+    "cost": "1135.30",
+    "period": "2026-06-17",
+    "profit": "1092.90",
+    "revenue": "2228.20",
+    "sales_count": 303
+   },
+   {
+    "cost": "835.00",
+    "period": "2026-06-18",
+    "profit": "790.40",
+    "revenue": "1625.40",
+    "sales_count": 219
+   },
+   {
+    "cost": "796.50",
+    "period": "2026-06-19",
+    "profit": "770.60",
+    "revenue": "1567.10",
+    "sales_count": 215
+   },
+   {
+    "cost": "1121.40",
+    "period": "2026-06-20",
+    "profit": "1068.40",
+    "revenue": "2189.80",
+    "sales_count": 315
+   },
+   {
+    "cost": "1226.70",
+    "period": "2026-06-21",
+    "profit": "1176.40",
+    "revenue": "2403.10",
+    "sales_count": 343
+   },
+   {
+    "cost": "805.70",
+    "period": "2026-06-22",
+    "profit": "763.90",
+    "revenue": "1569.60",
+    "sales_count": 232
+   },
+   {
+    "cost": "844.75",
+    "period": "2026-06-23",
+    "profit": "807.95",
+    "revenue": "1652.70",
+    "sales_count": 237
+   },
+   {
+    "cost": "949.70",
+    "period": "2026-06-24",
+    "profit": "917.50",
+    "revenue": "1867.20",
+    "sales_count": 283
+   },
+   {
+    "cost": "977.15",
+    "period": "2026-06-25",
+    "profit": "932.25",
+    "revenue": "1909.40",
+    "sales_count": 261
+   },
+   {
+    "cost": "864.15",
+    "period": "2026-06-26",
+    "profit": "853.75",
+    "revenue": "1717.90",
+    "sales_count": 259
+   },
+   {
+    "cost": "1210.25",
+    "period": "2026-06-27",
+    "profit": "1182.15",
+    "revenue": "2392.40",
+    "sales_count": 344
+   },
+   {
+    "cost": "1061.85",
+    "period": "2026-06-28",
+    "profit": "1000.65",
+    "revenue": "2062.50",
+    "sales_count": 294
+   },
+   {
+    "cost": "980.35",
+    "period": "2026-06-29",
+    "profit": "951.85",
+    "revenue": "1932.20",
+    "sales_count": 288
+   },
+   {
+    "cost": "1022.55",
+    "period": "2026-06-30",
+    "profit": "997.25",
+    "revenue": "2019.80",
+    "sales_count": 301
+   }
+  ],
+  "status": 200
+ },
+ "/analytics/revenue?period=month": {
+  "body": [
+   {
+    "cost": "13056.45",
+    "period": "2025-12",
+    "profit": "12607.25",
+    "revenue": "25663.70",
+    "sales_count": 3747
+   },
+   {
+    "cost": "24908.35",
+    "period": "2026-01",
+    "profit": "23964.25",
+    "revenue": "48872.60",
+    "sales_count": 7001
+   },
+   {
+    "cost": "23227.70",
+    "period": "2026-02",
+    "profit": "22354.90",
+    "revenue": "45582.60",
+    "sales_count": 6495
+   },
+   {
+    "cost": "26895.05",
+    "period": "2026-03",
+    "profit": "25978.85",
+    "revenue": "52873.90",
+    "sales_count": 7601
+   },
+   {
+    "cost": "26674.85",
+    "period": "2026-04",
+    "profit": "25671.75",
+    "revenue": "52346.60",
+    "sales_count": 7481
+   },
+   {
+    "cost": "28479.55",
+    "period": "2026-05",
+    "profit": "27475.95",
+    "revenue": "55955.50",
+    "sales_count": 7969
+   },
+   {
+    "cost": "28087.00",
+    "period": "2026-06",
+    "profit": "27117.60",
+    "revenue": "55204.60",
+    "sales_count": 8040
+   },
+   {
+    "cost": "31169.75",
+    "period": "2026-07",
+    "profit": "30127.65",
+    "revenue": "61297.40",
+    "sales_count": 9015
+   },
+   {
+    "cost": "32497.50",
+    "period": "2026-08",
+    "profit": "31330.30",
+    "revenue": "63827.80",
+    "sales_count": 9261
+   },
+   {
+    "cost": "32644.90",
+    "period": "2026-09",
+    "profit": "31604.20",
+    "revenue": "64249.10",
+    "sales_count": 9271
+   },
+   {
+    "cost": "34945.10",
+    "period": "2026-10",
+    "profit": "33811.90",
+    "revenue": "68757.00",
+    "sales_count": 9945
+   },
+   {
+    "cost": "35092.75",
+    "period": "2026-11",
+    "profit": "33875.95",
+    "revenue": "68968.70",
+    "sales_count": 9980
+   },
+   {
+    "cost": "13965.25",
+    "period": "2026-12",
+    "profit": "13407.85",
+    "revenue": "27373.10",
+    "sales_count": 3903
+   }
+  ],
+  "status": 200
+ },
+ "/analytics/summary": {
+  "body": {
+   "average_sale_value": "6.93",
+   "cost": "352689.75",
+   "date_from": null,
+   "date_to": null,
+   "items_sold": 389326,
+   "profit": "340348.15",
+   "revenue": "693037.90",
+   "sales_count": 100000
+  },
+  "status": 200
+ },
+ "/analytics/summary?date_from=2026-06-01&date_to=2026-06-30": {
+  "body": {
+   "average_sale_value": "6.87",
+   "cost": "28087.00",
+   "date_from": "2026-06-01",
+   "date_to": "2026-06-30",
+   "items_sold": 31067,
+   "profit": "27117.60",
+   "revenue": "55204.60",
+   "sales_count": 8040
+  },
+  "status": 200
+ },
+ "/analytics/top-products?metric=profit&limit=10&category_id=1": {
+  "body": [
+   {
+    "name": "Energy Drink 0.25L",
+    "product_id": 4,
+    "profit": "23376.80",
+    "quantity_sold": 29221,
+    "revenue": "43831.50"
+   },
+   {
+    "name": "Orange Juice 1L",
+    "product_id": 2,
+    "profit": "22270.50",
+    "quantity_sold": 24745,
+    "revenue": "44541.00"
+   },
+   {
+    "name": "Mineral Water 1.5L",
+    "product_id": 3,
+    "profit": "4991.20",
+    "quantity_sold": 12478,
+    "revenue": "7486.80"
+   }
+  ],
+  "status": 200
+ },
+ "/analytics/top-products?metric=quantity&limit=10": {
+  "body": [
+   {
+    "name": "Chocolate Bar",
+    "product_id": 6,
+    "profit": "21906.60",
+    "quantity_sold": 36511,
+    "revenue": "40162.10"
+   },
+   {
+    "name": "Dish Soap 500ml",
+    "product_id": 16,
+    "profit": "36957.80",
+    "quantity_sold": 33598,
+    "revenue": "73915.60"
+   },
+   {
+    "name": "Milk 1L",
+    "product_id": 9,
+    "profit": "15226.50",
+    "quantity_sold": 30453,
+    "revenue": "36543.60"
+   },
+   {
+    "name": "Paper Towels 2pk",
+    "product_id": 17,
+    "profit": "35166.00",
+    "quantity_sold": 29305,
+    "revenue": "73262.50"
+   },
+   {
+    "name": "Biscuits 300g",
+    "product_id": 8,
+    "profit": "23378.40",
+    "quantity_sold": 29223,
+    "revenue": "40912.20"
+   },
+   {
+    "name": "Energy Drink 0.25L",
+    "product_id": 4,
+    "profit": "23376.80",
+    "quantity_sold": 29221,
+    "revenue": "43831.50"
+   },
+   {
+    "name": "Yogurt 250g",
+    "product_id": 10,
+    "profit": "11234.40",
+    "quantity_sold": 28086,
+    "revenue": "19660.20"
+   },
+   {
+    "name": "White Bread",
+    "product_id": 13,
+    "profit": "8277.60",
+    "quantity_sold": 27592,
+    "revenue": "16555.20"
+   },
+   {
+    "name": "Orange Juice 1L",
+    "product_id": 2,
+    "profit": "22270.50",
+    "quantity_sold": 24745,
+    "revenue": "44541.00"
+   },
+   {
+    "name": "Salted Peanuts 200g",
+    "product_id": 7,
+    "profit": "22853.00",
+    "quantity_sold": 22853,
+    "revenue": "43420.70"
+   }
+  ],
+  "status": 200
+ },
+ "/analytics/top-products?metric=revenue&limit=10": {
+  "body": [
+   {
+    "name": "Laundry Detergent 2L",
+    "product_id": 18,
+    "profit": "49504.00",
+    "quantity_sold": 14560,
+    "revenue": "115024.00"
+   },
+   {
+    "name": "Dish Soap 500ml",
+    "product_id": 16,
+    "profit": "36957.80",
+    "quantity_sold": 33598,
+    "revenue": "73915.60"
+   },
+   {
+    "name": "Paper Towels 2pk",
+    "product_id": 17,
+    "profit": "35166.00",
+    "quantity_sold": 29305,
+    "revenue": "73262.50"
+   },
+   {
+    "name": "White Cheese 400g",
+    "product_id": 11,
+    "profit": "26564.80",
+    "quantity_sold": 16603,
+    "revenue": "63091.40"
+   },
+   {
+    "name": "Orange Juice 1L",
+    "product_id": 2,
+    "profit": "22270.50",
+    "quantity_sold": 24745,
+    "revenue": "44541.00"
+   },
+   {
+    "name": "Energy Drink 0.25L",
+    "product_id": 4,
+    "profit": "23376.80",
+    "quantity_sold": 29221,
+    "revenue": "43831.50"
+   },
+   {
+    "name": "Salted Peanuts 200g",
+    "product_id": 7,
+    "profit": "22853.00",
+    "quantity_sold": 22853,
+    "revenue": "43420.70"
+   },
+   {
+    "name": "Biscuits 300g",
+    "product_id": 8,
+    "profit": "23378.40",
+    "quantity_sold": 29223,
+    "revenue": "40912.20"
+   },
+   {
+    "name": "Chocolate Bar",
+    "product_id": 6,
+    "profit": "21906.60",
+    "quantity_sold": 36511,
+    "revenue": "40162.10"
+   },
+   {
+    "name": "Milk 1L",
+    "product_id": 9,
+    "profit": "15226.50",
+    "quantity_sold": 30453,
+    "revenue": "36543.60"
+   }
+  ],
+  "status": 200
+ }
+}

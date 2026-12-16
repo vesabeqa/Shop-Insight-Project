@@ -189,6 +189,12 @@ class SaleItem(Base):
 
     __table_args__ = (
         UniqueConstraint("sale_id", "product_id"),
+            
+        Index(
+          "idx_sale_items_sale_covering",
+          "sale_id", "business_id", "product_id",
+          "quantity", "unit_price", "unit_cost",
+        ),
 
         ForeignKeyConstraint(
             ["sale_id", "business_id"],

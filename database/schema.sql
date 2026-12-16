@@ -117,6 +117,8 @@ CREATE TABLE IF NOT EXISTS sale_items (
     unit_price DECIMAL(10,2) NOT NULL,
     unit_cost DECIMAL(10,2) NOT NULL,
     UNIQUE (sale_id, product_id),
+    INDEX idx_sale_items_sale_covering
+    (sale_id, business_id, product_id, quantity, unit_price, unit_cost),
 
     CONSTRAINT fk_sale_items_sale
         FOREIGN KEY (sale_id, business_id)
@@ -202,4 +204,47 @@ CREATE TABLE IF NOT EXISTS processed_events (
         REFERENCES sales(id, business_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS daily_product_sales (
+    business_id INT NOT NULL,
+    sale_day DATE NOT NULL,
+    product_id INT NOT NULL,
+    quantity_sold INT NOT NULL DEFAULT 0,
+    revenue DECIMAL(14,2) NOT NULL DEFAULT 0,
+    cost DECIMAL(14,2) NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (business_id, sale_day, product_id),
+
+    CONSTRAINT fk_daily_product_sales_product
+        FOREIGN KEY (product_id, business_id)
+        REFERENCES products(id, business_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_dps_quantity CHECK (quantity_sold >= 0),
+    CONSTRAINT chk_dps_revenue CHECK (revenue >= 0),
+    CONSTRAINT chk_dps_cost CHECK (cost >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS daily_totals (
+    business_id INT NOT NULL,
+    sale_day DATE NOT NULL,
+    sales_count INT NOT NULL DEFAULT 0,
+    items_sold INT NOT NULL DEFAULT 0,
+    revenue DECIMAL(14,2) NOT NULL DEFAULT 0,
+    cost DECIMAL(14,2) NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (business_id, sale_day),
+
+    CONSTRAINT fk_daily_totals_business
+        FOREIGN KEY (business_id)
+        REFERENCES businesses(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_dt_sales_count CHECK (sales_count >= 0),
+    CONSTRAINT chk_dt_items_sold CHECK (items_sold >= 0),
+    CONSTRAINT chk_dt_revenue CHECK (revenue >= 0),
+    CONSTRAINT chk_dt_cost CHECK (cost >= 0)
 );

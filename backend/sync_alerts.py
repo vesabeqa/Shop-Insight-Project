@@ -1,8 +1,4 @@
-"""Creates or updates stock alerts for all active products.
-Run:  docker compose exec backend python -m backend.sync_alerts
-"""
 from sqlalchemy import select
-
 from backend.database import SessionLocal
 from backend.models import Product
 from backend.services.stock import sync_stock_alert

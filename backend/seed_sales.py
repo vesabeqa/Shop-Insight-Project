@@ -6,6 +6,7 @@ from sqlalchemy import delete, func, insert, select
 from backend.database import SessionLocal
 from backend.models import Product, Sale, SaleItem, User
 from backend.seed import OWNER_EMAIL
+from backend.services.aggregates import rebuild_aggregates
 
 BATCH_SIZE = 2000
 HISTORY_DAYS = 365
@@ -55,8 +56,7 @@ def main() -> None:
             db.commit()
             print("Existing sales deleted.")
 
-        # More sales on weekends and a growing trend, so charts and the
-        # forecast have a visible pattern (this is synthetic data).
+        
         today = date.today()
         days = [today - timedelta(days=n) for n in range(HISTORY_DAYS, 0, -1)]
         day_weights = []
@@ -123,6 +123,9 @@ def main() -> None:
             db.commit()
             created += batch
             print(f"{created}/{args.count} sales created")
+
+        print("Rebuilding daily totals...")
+        rebuild_aggregates(db, business_id)
 
         print("Done. Synthetic sales were added to 'Demo Market'.")
 
