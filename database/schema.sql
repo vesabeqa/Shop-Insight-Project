@@ -248,3 +248,26 @@ CREATE TABLE IF NOT EXISTS daily_totals (
     CONSTRAINT chk_dt_revenue CHECK (revenue >= 0),
     CONSTRAINT chk_dt_cost CHECK (cost >= 0)
 );
+
+CREATE TABLE IF NOT EXISTS daily_category_sales (
+  business_id INT NOT NULL,
+  sale_day DATE NOT NULL,
+  category_id INT NOT NULL,
+  sales_count INT NOT NULL DEFAULT 0,
+  items_sold INT NOT NULL DEFAULT 0,
+  revenue DECIMAL(14,2) NOT NULL DEFAULT 0,
+  cost DECIMAL(14,2) NOT NULL DEFAULT 0,
+
+  PRIMARY KEY (business_id, sale_day, category_id),
+
+  CONSTRAINT fk_daily_category_sales_category
+    FOREIGN KEY (category_id, business_id)
+    REFERENCES categories(id, business_id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+
+  CONSTRAINT chk_dcs_sales_count CHECK (sales_count >= 0),
+  CONSTRAINT chk_dcs_items_sold CHECK (items_sold >= 0),
+  CONSTRAINT chk_dcs_revenue CHECK (revenue >= 0),
+  CONSTRAINT chk_dcs_cost CHECK (cost >= 0)
+);

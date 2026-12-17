@@ -9,6 +9,7 @@ from backend.dependencies import get_current_user, require_owner
 from backend.models import Category, Product, User
 from backend.schemas import ProductCreate, ProductUpdate, ProductOut
 from backend.services.stock import sync_stock_alert
+from backend.services.aggregates import rebuild_category_aggregates
 
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -165,6 +166,11 @@ def update_product(
 
     updates = data.model_dump(exclude_unset=True)
 
+    category_changed = (
+    "category_id" in updates
+    and updates["category_id"] != product.category_id
+)
+
     if "category_id" in updates:
         check_category(
             db, owner.business_id, updates["category_id"]
@@ -184,6 +190,11 @@ def update_product(
         )
 
     db.refresh(product)
+
+    if category_changed:
+        # category totals follow the product's current category
+        rebuild_category_aggregates(db, owner.business_id)
+
     return product
 
 

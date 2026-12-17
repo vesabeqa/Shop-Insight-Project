@@ -83,11 +83,16 @@ def create_sale(db: Session, user: User, data: SaleCreate) -> Sale:
             )
             total += product.selling_price * qty
             lines.append(
-                (product.id, qty, product.selling_price, product.purchase_price)
+            (
+                product.id,
+                qty,
+                product.selling_price,
+                product.purchase_price,
+                product.category_id,
             )
-            product.stock_quantity -= qty
-            sync_stock_alert(db, product)
-
+        )
+        product.stock_quantity -= qty
+        sync_stock_alert(db, product)
         sale.total_amount = total
         add_sale_to_aggregates(db, sale, lines)
         db.commit()  

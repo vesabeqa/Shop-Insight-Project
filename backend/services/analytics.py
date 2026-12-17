@@ -1,76 +1,32 @@
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
-from backend.models import Category, Product, Sale, SaleItem
-from backend.models_aggregates import DailyProductSales, DailyTotals
-
+from backend.models import Category, Product
+from backend.models_aggregates import (
+    DailyCategorySales,
+    DailyProductSales,
+    DailyTotals,
+)
 
 MAX_DAILY_RANGE_DAYS = 366
 MAX_MONTHLY_RANGE_DAYS = 3660
-
-
-REVENUE = func.coalesce(
-    func.sum(SaleItem.quantity * SaleItem.unit_price), 0
-)
-
-COST = func.coalesce(
-    func.sum(SaleItem.quantity * SaleItem.unit_cost), 0
-)
-
-QUANTITY = func.coalesce(func.sum(SaleItem.quantity), 0)
-
-SALES_COUNT = func.count(Sale.id.distinct())
 
 
 def _money(value) -> Decimal:
     return Decimal(str(value or 0)).quantize(Decimal("0.01"))
 
 
-def _items_query(
-    *columns,
-    business_id: int,
-    date_from: date | None,
-    date_to: date | None,
-    category_id: int | None,
-):
-    
-    query = (
-        select(*columns)
-        .select_from(Sale)
-        .join(
-            SaleItem,
-            and_(
-                SaleItem.sale_id == Sale.id,
-                SaleItem.business_id == Sale.business_id,
-            ),
-        )
-        .where(Sale.business_id == business_id)
-    )
+def _daily_table(category_id: int | None):
+    """Daily totals of the whole business, or of one category.
 
-    # Plain range on sale_date, so idx_sales_business_date is used
-    if date_from is not None:
-        query = query.where(
-            Sale.sale_date >= datetime.combine(date_from, time.min)
-        )
-
-    if date_to is not None:
-        query = query.where(
-            Sale.sale_date < datetime.combine(
-                date_to + timedelta(days=1), time.min
-            )
-        )
-
-    if category_id is not None:
-        category_products = select(Product.id).where(
-            Product.business_id == business_id,
-            Product.category_id == category_id,
-        )
-        query = query.where(SaleItem.product_id.in_(category_products))
-
-    return query
+    Both tables have the same columns (sale_day, sales_count, items_sold,
+    revenue, cost). Everything is read from small tables kept up to date
+    inside the sale transaction (see services/aggregates.py).
+    """
+    return DailyTotals if category_id is None else DailyCategorySales
 
 
 def _per_product(
@@ -79,6 +35,8 @@ def _per_product(
     date_to: date | None,
     category_id: int | None,
 ):
+    """Totals per product (one row per product), read from the small
+    daily_product_sales table instead of all sold rows."""
     query = (
         select(
             DailyProductSales.product_id.label("product_id"),
@@ -111,6 +69,7 @@ def _per_product(
 def resolve_range(
     period: str, date_from: date | None, date_to: date | None
 ) -> tuple[date, date]:
+    """Default range: last 30 days (daily) or last 12 months (monthly)."""
     date_to = date_to or date.today()
 
     if date_from is None:
@@ -136,6 +95,7 @@ def resolve_range(
 
 
 def _period_keys(period: str, date_from: date, date_to: date):
+    """Every day (or month) in the range, so empty periods show as zero."""
     if period == "day":
         current = date_from
         while current <= date_to:
@@ -143,6 +103,7 @@ def _period_keys(period: str, date_from: date, date_to: date):
             current += timedelta(days=1)
     else:
         year, month = date_from.year, date_from.month
+
         while (year, month) <= (date_to.year, date_to.month):
             yield f"{year}-{month:02d}"
             month += 1
@@ -157,30 +118,21 @@ def get_summary(
     date_to: date | None,
     category_id: int | None,
 ) -> dict:
-    if category_id is None:
-        
-        query = select(
-            func.coalesce(func.sum(DailyTotals.revenue), 0).label("revenue"),
-            func.coalesce(func.sum(DailyTotals.cost), 0).label("cost"),
-            func.coalesce(func.sum(DailyTotals.items_sold), 0).label("items_sold"),
-            func.coalesce(func.sum(DailyTotals.sales_count), 0).label("sales_count"),
-        ).where(DailyTotals.business_id == business_id)
+    table = _daily_table(category_id)
 
-        if date_from is not None:
-            query = query.where(DailyTotals.sale_day >= date_from)
-        if date_to is not None:
-            query = query.where(DailyTotals.sale_day <= date_to)
-    else:
-        query = _items_query(
-            REVENUE.label("revenue"),
-            COST.label("cost"),
-            QUANTITY.label("items_sold"),
-            SALES_COUNT.label("sales_count"),
-            business_id=business_id,
-            date_from=date_from,
-            date_to=date_to,
-            category_id=category_id,
-        )
+    query = select(
+        func.coalesce(func.sum(table.revenue), 0).label("revenue"),
+        func.coalesce(func.sum(table.cost), 0).label("cost"),
+        func.coalesce(func.sum(table.items_sold), 0).label("items_sold"),
+        func.coalesce(func.sum(table.sales_count), 0).label("sales_count"),
+    ).where(table.business_id == business_id)
+
+    if category_id is not None:
+        query = query.where(table.category_id == category_id)
+    if date_from is not None:
+        query = query.where(table.sale_day >= date_from)
+    if date_to is not None:
+        query = query.where(table.sale_day <= date_to)
 
     row = db.execute(query).one()
 
@@ -207,57 +159,35 @@ def get_revenue_series(
     date_to: date,
     category_id: int | None,
 ) -> list[dict]:
-    if category_id is None:
-        if period == "day":
-            columns = [DailyTotals.sale_day.label("period")]
-            groups = [DailyTotals.sale_day]
-        else:
-            year = func.year(DailyTotals.sale_day)
-            month = func.month(DailyTotals.sale_day)
-            columns = [year.label("year"), month.label("month")]
-            groups = [year, month]
+    table = _daily_table(category_id)
 
-        query = (
-            select(
-                *columns,
-                func.sum(DailyTotals.revenue).label("revenue"),
-                func.sum(DailyTotals.cost).label("cost"),
-                func.sum(DailyTotals.sales_count).label("sales_count"),
-            )
-            .where(
-                DailyTotals.business_id == business_id,
-                DailyTotals.sale_day >= date_from,
-                DailyTotals.sale_day <= date_to,
-            )
-            .group_by(*groups)
-            .order_by(*groups)
-        )
+    if period == "day":
+        columns = [table.sale_day.label("period")]
+        groups = [table.sale_day]
     else:
-        
-        if period == "day":
-            day = func.date(Sale.sale_date)
-            columns = [day.label("period")]
-            groups = [day]
-        else:
-            year = func.year(Sale.sale_date)
-            month = func.month(Sale.sale_date)
-            columns = [year.label("year"), month.label("month")]
-            groups = [year, month]
+        year = func.year(table.sale_day)
+        month = func.month(table.sale_day)
+        columns = [year.label("year"), month.label("month")]
+        groups = [year, month]
 
-        query = (
-            _items_query(
-                *columns,
-                REVENUE.label("revenue"),
-                COST.label("cost"),
-                SALES_COUNT.label("sales_count"),
-                business_id=business_id,
-                date_from=date_from,
-                date_to=date_to,
-                category_id=category_id,
-            )
-            .group_by(*groups)
-            .order_by(*groups)
+    query = (
+        select(
+            *columns,
+            func.sum(table.revenue).label("revenue"),
+            func.sum(table.cost).label("cost"),
+            func.sum(table.sales_count).label("sales_count"),
         )
+        .where(
+            table.business_id == business_id,
+            table.sale_day >= date_from,
+            table.sale_day <= date_to,
+        )
+        .group_by(*groups)
+        .order_by(*groups)
+    )
+
+    if category_id is not None:
+        query = query.where(table.category_id == category_id)
 
     found = {}
 
