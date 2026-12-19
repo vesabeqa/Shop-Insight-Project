@@ -9,8 +9,9 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("Shop Insight")
-st.subheader("Business Analytics Platform")
+if not api.is_logged_in():
+    st.title("Shop Insight")
+    st.subheader("Business Analytics Platform")
 
 api_url = os.getenv("API_URL", "http://localhost:8000")
 
@@ -20,10 +21,7 @@ try:
         timeout=5
     )
 
-    if response.status_code == 200:
-        st.success("Backend connected successfully!")
-        st.write(response.json())
-    else:
+    if response.status_code != 200:
         st.error("Backend connection failed.")
 
 except requests.exceptions.RequestException:
