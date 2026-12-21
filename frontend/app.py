@@ -77,12 +77,39 @@ else:
             api.logout()
             st.rerun()
 
-    if user["role"] == "owner":
-        from views import dashboard
+        st.divider()
 
-        try:
+        if user["role"] == "owner":
+            page = st.radio(
+                "Navigation",
+                ["Dashboard", "Products", "New Sale", "Alerts", "Team"]
+            )
+        else:
+            page = st.radio(
+                "Navigation",
+                ["Products", "New Sale", "Alerts"]
+            )
+
+    try:
+        if page == "Dashboard":
+            from views import dashboard
             dashboard.render()
-        except api.ApiError as error:
-            st.error(error.message)
-    else:
-        st.info("Employee pages will be added later.")
+
+        elif page == "Products":
+            from views import products
+            products.render()
+
+        elif page == "New Sale":
+            from views import new_sale
+            new_sale.render()
+
+        elif page == "Alerts":
+            from views import alerts
+            alerts.render()
+
+        elif page == "Team" and user["role"] == "owner":
+            from views import team
+            team.render()
+
+    except api.ApiError as error:
+        st.error(error.message)

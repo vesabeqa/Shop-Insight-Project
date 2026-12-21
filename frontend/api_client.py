@@ -152,6 +152,9 @@ def create_employee(full_name, email, password):
         },
     )
 
+def get_employees():
+    return request("GET", "/auth/users")
+
 
 # CATEGORIES
 

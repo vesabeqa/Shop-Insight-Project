@@ -119,3 +119,20 @@ def create_employee(
 
     db.refresh(user)
     return user
+
+@router.get("/users", response_model=list[UserOut])
+def list_employees(
+    owner: User = Depends(require_owner),
+    db: Session = Depends(get_db),
+):
+    """List employees belonging to the owner's business."""
+    users = db.scalars(
+        select(User)
+        .where(
+            User.business_id == owner.business_id,
+            User.role == "user",
+        )
+        .order_by(User.full_name, User.id)
+    ).all()
+
+    return users
