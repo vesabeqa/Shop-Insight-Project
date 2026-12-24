@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from html import escape
 import pandas as pd
 import streamlit as st
 import plotly.express as px
@@ -22,7 +23,7 @@ def render():
 
     st.markdown(
         f'<h1 style="font-size:34px;font-weight:700;'
-        f'margin-bottom:5px;">Welcome back, {first_name}!</h1>',
+        f'margin-bottom:5px;">Welcome back, {escape(first_name)}!</h1>',
         unsafe_allow_html=True
     )
 
@@ -97,6 +98,13 @@ def render():
         start_date = today - timedelta(
             days=periods[selected_period] - 1
         )
+
+    if group_by == "Day" and (today - start_date).days + 1 > 366:
+        st.warning(
+            "The daily view is limited to 366 days. "
+            "Choose a shorter range or group by month."
+        )
+        return
 
 
     summary = api.analytics_summary(
@@ -178,7 +186,7 @@ div[data-testid="stMetricValue"] {
         group_by.lower(), start_date, today, category_id
     )
 
-    if series:
+    if series and any(float(row["revenue"]) > 0 for row in series):
         dates = [row["period"] for row in series]
         revenues = [float(row["revenue"]) for row in series]
         profits = [float(row["profit"]) for row in series]
@@ -235,26 +243,47 @@ div[data-testid="stMetricValue"] {
     left_chart, right_chart = st.columns(2, gap="large")
 
     with left_chart:
-        st.subheader("Top 5 Best-Selling Products")
+        st.subheader("Top Products")
+
+        metric_col, count_col = st.columns(2)
+
+        with metric_col:
+            metric_label = st.selectbox(
+                "Rank by",
+                ["Revenue", "Profit", "Quantity sold"],
+                key="top_metric"
+            )
+
+        with count_col:
+            top_count = st.slider(
+                "Number of products", 3, 15, 5, key="top_count"
+            )
+
+        metric_api = {
+            "Revenue": "revenue",
+            "Profit": "profit",
+            "Quantity sold": "quantity",
+        }[metric_label]
+
+        value_key = {
+            "revenue": "revenue",
+            "profit": "profit",
+            "quantity": "quantity_sold",
+        }[metric_api]
 
         top = api.top_products(
-            "quantity", 5, start_date, today, category_id
+            metric_api, top_count, start_date, today, category_id
         )
 
         if top:
             names = [product["name"] for product in top]
-            quantities = [
-                product["quantity_sold"] for product in top
-            ]
+            values = [float(product[value_key]) for product in top]
 
             fig_top = px.bar(
-                x=quantities,
+                x=values,
                 y=names,
                 orientation="h",
-                labels={
-                    "x": "Quantity Sold",
-                    "y": "Product"
-                }
+                labels={"x": metric_label, "y": ""}
             )
 
             fig_top.update_layout(
@@ -262,9 +291,10 @@ div[data-testid="stMetricValue"] {
                 margin=dict(l=0, r=0, t=20, b=0)
             )
 
-            st.plotly_chart(
-                fig_top,
-                use_container_width=True
+            st.plotly_chart(fig_top)
+            st.caption(
+                "Ranking for the selected dates and category. Products "
+                "deactivated later still appear, because their sales are history."
             )
         else:
             st.info("No products sold in this period.")
@@ -273,45 +303,46 @@ div[data-testid="stMetricValue"] {
         st.subheader("Revenue by Category")
 
         categories = api.by_category(start_date, today)
+        total_revenue = sum(float(c["revenue"]) for c in categories)
 
-        if categories:
-            names = [
-                category["category_name"]
-                for category in categories
-            ]
-            revenues = [
-                float(category["revenue"])
-                for category in categories
-            ]
+        if categories and total_revenue > 0:
+            fig_category = px.pie(
+                names=[c["category_name"] for c in categories],
+                values=[float(c["revenue"]) for c in categories],
+                hole=0.45
+            )
 
-            if sum(revenues) > 0:
-                fig_category = px.pie(
-                    names=names,
-                    values=revenues,
-                    hole=0.45
-                )
+            fig_category.update_traces(
+                textposition="inside",
+                textinfo="percent+label"
+            )
 
-                fig_category.update_traces(
-                    textposition="inside",
-                    textinfo="percent+label"
-                )
+            fig_category.update_layout(
+                showlegend=False,
+                margin=dict(l=0, r=0, t=20, b=0)
+            )
 
-                fig_category.update_layout(
-                    margin=dict(l=0, r=0, t=20, b=0)
-                )
+            st.plotly_chart(fig_category)
 
-                st.plotly_chart(
-                    fig_category,
-                    use_container_width=True
-                )
-            else:
-                st.info("No category revenue for this period.")
+            category_table = pd.DataFrame([
+                {
+                    "Category": c["category_name"],
+                    "Revenue": money(c["revenue"]),
+                    "Profit": money(c["profit"]),
+                    "Items": c["quantity_sold"],
+                    "Share": f"{float(c['revenue']) / total_revenue * 100:.1f}%",
+                }
+                for c in categories
+            ])
+
+            st.dataframe(category_table, hide_index=True)
+            st.caption(
+                "Not affected by the category filter. Category totals "
+                "use each product's current category."
+            )
         else:
-            st.info("No category data available.")
-
-
-
-    st.divider()
+            st.info("No category revenue for this period.")
+            
     st.subheader("Low Stock Products")
 
     low_stock = api.get_low_stock()

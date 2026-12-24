@@ -115,10 +115,4 @@ def render():
             except api.ApiError as error:
                 st.error(error.message)
 
-    st.divider()
-
-    st.info(
-        "Employee accounts can be created here. "
-        "The complete employee list will be added "
-        "when the backend supports listing users."
-    )
+    

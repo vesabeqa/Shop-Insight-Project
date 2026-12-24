@@ -12,6 +12,9 @@ st.set_page_config(
 if not api.is_logged_in():
     st.title("Shop Insight")
     st.subheader("Business Analytics Platform")
+    notice = st.session_state.pop("login_notice", None)
+    if notice:
+        st.warning(notice)
 
 api_url = os.getenv("API_URL", "http://localhost:8000")
 
@@ -112,4 +115,7 @@ else:
             team.render()
 
     except api.ApiError as error:
+        if error.status_code == 401:
+            api.logout("Your session expired. Please log in again.")
+            st.rerun()
         st.error(error.message)

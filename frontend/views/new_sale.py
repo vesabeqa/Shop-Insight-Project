@@ -39,30 +39,29 @@ def render():
             for p in available_products
         }
 
-        with st.form("add_sale_item_form"):
-            selected_name = st.selectbox(
-                "Select Product",
-                list(product_options.keys())
-            )
+        selected_name = st.selectbox(
+            "Select Product",
+            list(product_options.keys())
+        )
 
-            selected_product = product_options[selected_name]
+        selected_product = product_options[selected_name]
 
-            quantity = st.number_input(
-                "Quantity",
-                min_value=1,
-                max_value=int(selected_product["stock_quantity"]),
-                value=1,
-                step=1
-            )
+        quantity = st.number_input(
+            "Quantity",
+            min_value=1,
+            max_value=int(selected_product["stock_quantity"]),
+            value=1,
+            step=1,
+            key=f"sale_quantity_{selected_product['id']}"
+        )
 
-            st.write(
-                "Unit Price:",
-                money(selected_product["selling_price"])
-            )
+        st.write(
+            "Unit Price:",
+            money(selected_product["selling_price"])
+        )
 
-            add_clicked = st.form_submit_button(
-                "Add to Cart"
-            )
+        add_clicked = st.button("Add to Cart")
+            
 
         if add_clicked:
             product_id = selected_product["id"]
