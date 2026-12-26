@@ -120,6 +120,25 @@ services:
       spark-master:
         condition: service_started
 
+  # KAFKA CONSUMER (reads sale events and saves the sales)
+  sales-consumer:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: shop-insight-consumer
+    restart: unless-stopped
+    command: ["python", "-m", "backend.consumer"]
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./backend:/app/backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
   # STREAMLIT FRONTEND
   frontend:
     build:

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.models import Product, Sale, SaleItem, User
+from backend.models import ProcessedEvent, Product, Sale, SaleItem, User
 from backend.schemas import SaleCreate
 from backend.services.stock import sync_stock_alert
 from backend.services.aggregates import add_sale_to_aggregates
@@ -17,7 +17,12 @@ class SaleError(Exception):
         self.detail = detail
 
 
-def create_sale(db: Session, user: User, data: SaleCreate) -> Sale:
+def create_sale(
+    db: Session,
+    user: User,
+    data: SaleCreate,
+    event_id: str | None = None,
+) -> Sale:
     quantities: dict[int, int] = {}
     for item in data.items:
         quantities[item.product_id] = (
@@ -66,6 +71,15 @@ def create_sale(db: Session, user: User, data: SaleCreate) -> Sale:
         )
         db.add(sale)
         db.flush()  
+
+        if event_id:
+            db.add(
+                ProcessedEvent(
+                    event_id=event_id,
+                    business_id=user.business_id,
+                    sale_id=sale.id,
+                )
+            )
 
         total = Decimal("0")
         lines = []

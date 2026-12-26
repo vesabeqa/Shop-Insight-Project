@@ -271,3 +271,13 @@ CREATE TABLE IF NOT EXISTS daily_category_sales (
   CONSTRAINT chk_dcs_revenue CHECK (revenue >= 0),
   CONSTRAINT chk_dcs_cost CHECK (cost >= 0)
 );
+
+CREATE TABLE IF NOT EXISTS rejected_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_id VARCHAR(100) NULL,
+    business_id INT NULL,
+    reason VARCHAR(500) NOT NULL,
+    payload TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_rejected_events_created (created_at)
+);
