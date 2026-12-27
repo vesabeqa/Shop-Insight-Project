@@ -293,3 +293,10 @@ def by_category(date_from, date_to):
         date_from=date_from,
         date_to=date_to,
     )
+
+def forecast(days, category_id=None):
+    return _cached(
+        "/analytics/forecast",
+        days=days,
+        category_id=category_id,
+    )

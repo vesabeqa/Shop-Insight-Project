@@ -215,3 +215,24 @@ class CategoryRevenue(BaseModel):
     revenue: Decimal
     profit: Decimal
     quantity_sold: int
+
+class ForecastPoint(BaseModel):
+    day: date
+    revenue: Decimal
+
+
+class ForecastMetrics(BaseModel):
+    mae: Decimal
+    mape_percent: float
+    baseline_mae: Decimal
+    improvement_percent: float
+    test_days: int
+
+
+class ForecastOut(BaseModel):
+    algorithm: str
+    trained_on_days: int
+    history_end: date
+    metrics: ForecastMetrics
+    forecast_total: Decimal
+    forecast: list[ForecastPoint]

@@ -342,7 +342,88 @@ div[data-testid="stMetricValue"] {
             )
         else:
             st.info("No category revenue for this period.")
-            
+
+    st.divider()
+    st.subheader("Sales Forecast")
+
+    forecast_days = st.slider(
+        "Days to forecast", 7, 90, 30, key="forecast_days"
+    )
+
+    forecast = None
+
+    try:
+        forecast = api.forecast(forecast_days, category_id)
+    except api.ApiError as error:
+        st.info(error.message)
+
+    if forecast:
+        real_today = date.today()
+
+        history = api.analytics_revenue(
+            "day",
+            real_today - timedelta(days=59),
+            real_today - timedelta(days=1),
+            category_id
+        )
+
+        fig_forecast = go.Figure()
+
+        fig_forecast.add_trace(go.Scatter(
+            x=[row["period"] for row in history],
+            y=[float(row["revenue"]) for row in history],
+            mode="lines",
+            name="Actual revenue"
+        ))
+
+        fig_forecast.add_trace(go.Scatter(
+            x=[point["day"] for point in forecast["forecast"]],
+            y=[float(point["revenue"]) for point in forecast["forecast"]],
+            mode="lines",
+            name="Forecast",
+            line=dict(dash="dash")
+        ))
+
+        fig_forecast.update_layout(
+            xaxis_title="Date",
+            yaxis_title="Revenue (€)",
+            hovermode="x unified",
+            margin=dict(l=0, r=0, t=20, b=0)
+        )
+
+        st.plotly_chart(fig_forecast)
+
+        metrics = forecast["metrics"]
+
+        metric1, metric2, metric3 = st.columns(3)
+
+        with metric1:
+            st.metric(
+                f"Forecast total ({forecast_days} days)",
+                money(forecast["forecast_total"])
+            )
+
+        with metric2:
+            st.metric(
+                "Average error per day",
+                money(metrics["mae"])
+            )
+
+        with metric3:
+            st.metric(
+                "Compared with a simple average",
+                f"{metrics['improvement_percent']:+.0f}%"
+            )
+
+        st.caption(
+            f"Model: {forecast['algorithm']}. It learns from "
+            f"{forecast['trained_on_days']} days of sales and was tested on "
+            f"the last {metrics['test_days']} days that it had not seen. "
+            "The forecast assumes that the trend and the weekly pattern "
+            "continue. Holidays, promotions and price changes are not included."
+        )        
+
+    st.divider()        
     st.subheader("Low Stock Products")
 
     low_stock = api.get_low_stock()

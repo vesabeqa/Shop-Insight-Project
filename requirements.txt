@@ -11,3 +11,6 @@ cryptography==50.0.2
 bcrypt==5.0.0
 PyJWT==2.15.1
 pydantic[email]==2.14.3
+scikit-learn==1.10.0
+numpy==2.5.5
+scipy==1.18.1

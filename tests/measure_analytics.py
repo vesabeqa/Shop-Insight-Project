@@ -8,7 +8,7 @@ import time
 import requests
 
 BASE = "http://localhost:8000"
-EMAIL = "demo.owner@shopinsight.com"  # demo data from seed.py
+EMAIL = "demo.owner@shopinsight.com"  
 PASSWORD = "Password123"
 RUNS = 20
 
@@ -31,6 +31,7 @@ ENDPOINTS = [
     ("by category", "/analytics/by-category"),
     ("products list", "/products"),
     ("sales list", "/sales"),
+    ("forecast", "/analytics/forecast"),
 ]
 if category_id is not None:
     ENDPOINTS += [
