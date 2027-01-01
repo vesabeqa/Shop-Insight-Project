@@ -236,3 +236,19 @@ class ForecastOut(BaseModel):
     metrics: ForecastMetrics
     forecast_total: Decimal
     forecast: list[ForecastPoint]
+
+
+class MonthlyReportRow(BaseModel):
+    report_month: str
+    category_id: int | None
+    category_name: str
+    sales_count: int
+    items_sold: int
+    revenue: Decimal
+    cost: Decimal
+    profit: Decimal
+    revenue_share_pct: Decimal
+    revenue_growth_pct: Decimal | None
+    category_rank: int
+    generated_at: datetime
+

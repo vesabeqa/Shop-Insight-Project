@@ -300,3 +300,6 @@ def forecast(days, category_id=None):
         days=days,
         category_id=category_id,
     )
+
+def monthly_report():
+    return _cached("/analytics/monthly-report")

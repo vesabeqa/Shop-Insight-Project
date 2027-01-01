@@ -281,3 +281,24 @@ CREATE TABLE IF NOT EXISTS rejected_events (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_rejected_events_created (created_at)
 );
+
+
+CREATE TABLE IF NOT EXISTS monthly_category_report (
+    business_id INT NOT NULL,
+    report_month CHAR(7) NOT NULL,
+    category_id INT NULL,
+    category_name VARCHAR(100) NOT NULL,
+    sales_count INT NOT NULL,
+    items_sold INT NOT NULL,
+    revenue DECIMAL(14,2) NOT NULL,
+    cost DECIMAL(14,2) NOT NULL,
+    profit DECIMAL(14,2) NOT NULL,
+    revenue_share_pct DECIMAL(5,2) NOT NULL,
+    revenue_growth_pct DECIMAL(8,2) NULL,
+    category_rank INT NOT NULL,
+    generated_at DATETIME NOT NULL,
+
+    PRIMARY KEY (business_id, report_month, category_name),
+
+    CONSTRAINT chk_mcr_rank CHECK (category_rank >= 1)
+);
