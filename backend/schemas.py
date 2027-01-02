@@ -252,3 +252,32 @@ class MonthlyReportRow(BaseModel):
     category_rank: int
     generated_at: datetime
 
+class ImportErrorOut(BaseModel):
+    line: int
+    message: str
+
+
+class ImportResult(BaseModel):
+    import_id: int
+    file_name: str
+    total_rows: int
+    sales_imported: int
+    rows_imported: int
+    rows_rejected: int
+    errors: list[ImportErrorOut]
+    errors_truncated: bool
+
+
+class ImportSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    file_name: str
+    total_rows: int
+    successful_rows: int
+    rejected_rows: int
+    imported_at: datetime | None = None
+
+
+class ImportDetail(ImportSummary):
+    error_details: str | None = None

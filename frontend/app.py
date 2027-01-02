@@ -85,7 +85,7 @@ else:
         if user["role"] == "owner":
             page = st.radio(
                 "Navigation",
-                ["Dashboard", "Products", "New Sale", "Alerts", "Team"]
+                ["Dashboard", "Products", "New Sale", "Alerts", "Import Sales", "Team"]
             )
         else:
             page = st.radio(
@@ -109,6 +109,10 @@ else:
         elif page == "Alerts":
             from views import alerts
             alerts.render()
+
+        elif page == "Import Sales" and user["role"] == "owner":
+            from views import import_sales
+            import_sales.render()
 
         elif page == "Team" and user["role"] == "owner":
             from views import team

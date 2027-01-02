@@ -1,4 +1,3 @@
-
 import os
 
 import requests
@@ -63,7 +62,10 @@ def _message(response):
     return f"Request failed ({response.status_code})"
 
 
-def request(method, path, *, params=None, json=None, data=None, auth=True):
+def request(
+    method, path, *, params=None, json=None, data=None,
+    files=None, timeout=TIMEOUT, auth=True
+):
     headers = {}
 
     if auth:
@@ -78,8 +80,9 @@ def request(method, path, *, params=None, json=None, data=None, auth=True):
             params=params,
             json=json,
             data=data,
+            files=files,
             headers=headers,
-            timeout=TIMEOUT,
+            timeout=timeout,
         )
     except requests.exceptions.RequestException as exc:
         raise ApiError(
@@ -303,3 +306,21 @@ def forecast(days, category_id=None):
 
 def monthly_report():
     return _cached("/analytics/monthly-report")
+
+# IMPORT
+
+def import_sales(file_name, content):
+    return request(
+        "POST",
+        "/imports/sales",
+        files={"file": (file_name, content, "text/csv")},
+        timeout=180,
+    )
+
+
+def get_imports():
+    return request("GET", "/imports")
+
+
+def get_import(import_id):
+    return request("GET", f"/imports/{import_id}")

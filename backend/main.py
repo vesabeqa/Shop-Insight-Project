@@ -9,6 +9,7 @@ from backend.routers import (
     auth,
     categories,
     forecast,
+    imports,
     products,
     reports,
     sales,
@@ -24,6 +25,8 @@ app.include_router(alerts.router)
 app.include_router(analytics.router)
 app.include_router(forecast.router)
 app.include_router(reports.router)
+app.include_router(imports.router)
+
 
 
 @app.get("/")
